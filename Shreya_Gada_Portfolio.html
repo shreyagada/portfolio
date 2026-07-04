@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shreya Gada — Computer Vision & Deep Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#06090F;
+    --bg-panel:#0D131C;
+    --bg-panel-2:#111927;
+    --line:rgba(255,255,255,0.07);
+    --line-soft:rgba(255,255,255,0.035);
+    --cyan:#4CE0D2;
+    --cyan-dim:#2A6E68;
+    --amber:#FFB454;
+    --amber-dim:#8A6230;
+    --text:#E8EDF2;
+    --text-muted:#8592A6;
+    --text-faint:#4E5A6B;
+    --radius:2px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg-deep);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(var(--line-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+    background-size:64px 64px;
+    pointer-events:none;
+    z-index:0;
+    mask-image:radial-gradient(ellipse 90% 70% at 50% 0%, black 40%, transparent 90%);
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+  .wrap{max-width:1100px; margin:0 auto; padding:0 32px; position:relative; z-index:1;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    background:rgba(6,9,15,0.78);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex; align-items:center; justify-content:space-between; padding-top:18px; padding-bottom:18px;}
+  .brand{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:16px; letter-spacing:0.5px; color:var(--text); display:flex; align-items:center; gap:9px;}
+  .brand .dot{width:8px; height:8px; background:var(--cyan); border-radius:1px; box-shadow:0 0 10px var(--cyan);}
+  .navlinks{display:flex; gap:32px; list-style:none;}
+  .navlinks a{color:var(--text-muted); text-decoration:none; font-size:13px; font-family:'JetBrains Mono',monospace; letter-spacing:0.3px; transition:color .2s;}
+  .navlinks a:hover{color:var(--cyan);}
+  .navlinks .idx{color:var(--text-faint); margin-right:4px;}
+  @media (max-width:720px){ .navlinks{display:none;} }
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    padding:190px 0 120px;
+    position:relative;
+  }
+  .hero-inner{display:flex; flex-direction:column; align-items:flex-start;}
+  .eyebrow-tag{
+    display:inline-flex; align-items:center; gap:10px;
+    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--cyan);
+    border:1px solid var(--cyan-dim); padding:6px 12px; border-radius:2px;
+    background:rgba(76,224,210,0.05);
+    margin-bottom:28px;
+  }
+  .eyebrow-tag .blip{width:6px; height:6px; background:var(--cyan); border-radius:50%; animation:pulse 1.8s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:.25;}}
+
+  .frame{
+    position:relative;
+    display:inline-block;
+    padding:6px 2px;
+  }
+  .frame::before, .frame::after,
+  .frame .c2::before, .frame .c2::after{
+    content:""; position:absolute; width:22px; height:22px; border-color:var(--cyan); opacity:.85;
+  }
+  .frame::before{ top:-10px; left:-14px; border-top:2px solid var(--cyan); border-left:2px solid var(--cyan);}
+  .frame::after{ top:-10px; right:-14px; border-top:2px solid var(--cyan); border-right:2px solid var(--cyan);}
+  .frame .c2::before{ bottom:-10px; left:-14px; border-bottom:2px solid var(--cyan); border-left:2px solid var(--cyan);}
+  .frame .c2::after{ bottom:-10px; right:-14px; border-bottom:2px solid var(--cyan); border-right:2px solid var(--cyan);}
+
+  h1.name{
+    font-family:'Inter',sans-serif;
+    font-weight:700;
+    font-size:clamp(42px, 7vw, 78px);
+    line-height:1.08;
+    letter-spacing:-0.5px;
+    color:var(--text);
+  }
+  .role-line{
+    margin-top:26px;
+    font-size:19px;
+    color:var(--text-muted);
+    max-width:620px;
+    font-weight:400;
+  }
+  .role-line strong{color:var(--text); font-weight:500;}
+  .meta-row{
+    margin-top:36px;
+    display:flex; flex-wrap:wrap; gap:14px 28px;
+    font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--text-faint);
+  }
+  .meta-row span{display:flex; align-items:center; gap:7px;}
+  .meta-row a{color:var(--text-muted); text-decoration:none; border-bottom:1px dotted var(--text-faint);}
+  .meta-row a:hover{color:var(--cyan); border-color:var(--cyan);}
+
+  .cta-row{margin-top:44px; display:flex; gap:16px; flex-wrap:wrap;}
+  .btn{
+    font-family:'JetBrains Mono',monospace; font-size:13px;
+    padding:13px 22px; border-radius:2px; text-decoration:none;
+    display:inline-flex; align-items:center; gap:10px;
+    transition:all .2s;
+  }
+  .btn-primary{background:var(--cyan); color:#04201D; font-weight:500;}
+  .btn-primary:hover{background:#6ff0e3; transform:translateY(-1px);}
+  .btn-ghost{border:1px solid var(--line); color:var(--text-muted);}
+  .btn-ghost:hover{border-color:var(--cyan-dim); color:var(--cyan);}
+
+  /* ---------- SECTION SHELL ---------- */
+  section{padding:100px 0; border-top:1px solid var(--line); position:relative;}
+  .sec-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:48px; flex-wrap:wrap; gap:12px;}
+  .sec-tag{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--cyan); letter-spacing:1px;}
+  .sec-title{font-family:'Space Grotesk',sans-serif; font-size:30px; font-weight:600; margin-top:8px;}
+  .sec-note{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-faint);}
+
+  /* ---------- ABOUT ---------- */
+  .about-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:60px;}
+  @media (max-width:800px){ .about-grid{grid-template-columns:1fr;} }
+  .about-text p{color:var(--text-muted); font-size:16px; margin-bottom:16px;}
+  .about-text strong{color:var(--text); font-weight:500;}
+  .stat-col{display:flex; flex-direction:column; gap:0; border-left:1px solid var(--line); padding-left:28px;}
+  .stat{padding:18px 0; border-bottom:1px solid var(--line-soft);}
+  .stat:last-child{border-bottom:none;}
+  .stat .num{font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:600; color:var(--cyan);}
+  .stat .lbl{font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-faint); margin-top:4px; letter-spacing:.5px;}
+
+  /* ---------- SKILLS ---------- */
+  .skill-groups{display:grid; grid-template-columns:repeat(2,1fr); gap:28px;}
+  @media (max-width:720px){ .skill-groups{grid-template-columns:1fr;} }
+  .skill-panel{background:var(--bg-panel); border:1px solid var(--line); border-radius:2px; padding:24px 26px;}
+  .skill-panel h4{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--amber); letter-spacing:.5px; margin-bottom:16px; text-transform:uppercase;}
+  .chip-row{display:flex; flex-wrap:wrap; gap:9px;}
+  .chip{
+    font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--text);
+    border:1px solid var(--line); padding:7px 12px; border-radius:2px;
+    background:var(--bg-panel-2);
+    transition:border-color .2s, color .2s;
+  }
+  .chip:hover{border-color:var(--cyan-dim); color:var(--cyan);}
+
+  /* ---------- FEATURED PROJECT ---------- */
+  .feature-card{
+    background:linear-gradient(180deg, var(--bg-panel), var(--bg-panel-2));
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:44px;
+    position:relative;
+    overflow:hidden;
+  }
+  .feature-card::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:1px;
+    background:linear-gradient(90deg, transparent, var(--cyan), transparent);
+    opacity:.6;
+  }
+  .feature-tag{
+    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--cyan);
+    background:rgba(76,224,210,.08); border:1px solid var(--cyan-dim);
+    display:inline-block; padding:5px 10px; border-radius:2px; margin-bottom:20px;
+  }
+  .feature-card h3{font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:600; margin-bottom:14px;}
+  .feature-card p{color:var(--text-muted); margin-bottom:14px; max-width:720px;}
+  .feature-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:30px;}
+  @media (max-width:720px){ .feature-grid{grid-template-columns:1fr;} }
+  .fmini{border:1px solid var(--line-soft); padding:16px; border-radius:2px; background:rgba(255,255,255,.015);}
+  .fmini .fmini-h{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--amber); margin-bottom:8px; letter-spacing:.4px;}
+  .fmini p{font-size:13.5px; margin:0; color:var(--text-muted);}
+  .tag-row{margin-top:26px; display:flex; flex-wrap:wrap; gap:8px;}
+  .tag-row span{font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-faint); border:1px solid var(--line); padding:5px 10px; border-radius:2px;}
+
+  /* ---------- PROJECT CARDS ---------- */
+  .proj-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:22px;}
+  @media (max-width:900px){ .proj-grid{grid-template-columns:1fr 1fr;} }
+  @media (max-width:640px){ .proj-grid{grid-template-columns:1fr;} }
+  .proj-card{
+    position:relative;
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    padding:26px 22px 22px;
+    border-radius:2px;
+    transition:transform .25s, border-color .25s;
+  }
+  .proj-card:hover{transform:translateY(-4px); border-color:var(--cyan-dim);}
+  .proj-card::before, .proj-card::after{
+    content:""; position:absolute; width:14px; height:14px; opacity:0; transition:opacity .25s;
+  }
+  .proj-card::before{top:8px; left:8px; border-top:1.5px solid var(--cyan); border-left:1.5px solid var(--cyan);}
+  .proj-card::after{bottom:8px; right:8px; border-bottom:1.5px solid var(--cyan); border-right:1.5px solid var(--cyan);}
+  .proj-card:hover::before, .proj-card:hover::after{opacity:1;}
+  .proj-label{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-faint); margin-bottom:14px;}
+  .proj-card h4{font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:600; margin-bottom:10px;}
+  .proj-card p{font-size:13.5px; color:var(--text-muted); margin-bottom:14px;}
+  .proj-tags{display:flex; flex-wrap:wrap; gap:6px;}
+  .proj-tags span{font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--text-faint); border:1px solid var(--line); padding:4px 8px; border-radius:2px;}
+
+  /* ---------- TIMELINE ---------- */
+  .timeline{position:relative; padding-left:28px;}
+  .timeline::before{content:""; position:absolute; left:5px; top:6px; bottom:6px; width:1px; background:var(--line);}
+  .tl-item{position:relative; padding-bottom:38px;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-item::before{content:""; position:absolute; left:-28px; top:5px; width:9px; height:9px; background:var(--bg-deep); border:2px solid var(--cyan); border-radius:50%;}
+  .tl-date{font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-faint); margin-bottom:6px;}
+  .tl-item h4{font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:600;}
+  .tl-item .org{color:var(--amber); font-size:13.5px; font-family:'JetBrains Mono',monospace; margin-bottom:8px; display:block;}
+  .tl-item ul{margin-left:18px; color:var(--text-muted); font-size:14px;}
+  .tl-item li{margin-bottom:5px;}
+
+  /* ---------- EDU / CERTS ---------- */
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:60px;}
+  @media (max-width:800px){ .two-col{grid-template-columns:1fr;} }
+  .edu-item{border-bottom:1px solid var(--line-soft); padding:16px 0;}
+  .edu-item:first-child{padding-top:0;}
+  .edu-item h5{font-family:'Space Grotesk',sans-serif; font-size:15.5px; font-weight:600;}
+  .edu-item .sub{color:var(--text-muted); font-size:13.5px; margin-top:3px;}
+  .edu-item .yr{font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-faint); margin-top:5px;}
+  .cert-list{list-style:none;}
+  .cert-list li{
+    display:flex; justify-content:space-between; gap:12px;
+    padding:13px 0; border-bottom:1px solid var(--line-soft); font-size:14px; color:var(--text-muted);
+  }
+  .cert-list li:first-child{padding-top:0;}
+  .cert-list .cdate{font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-faint); white-space:nowrap;}
+
+  /* ---------- CONTACT / FOOTER ---------- */
+  footer{padding:110px 0 60px; text-align:center;}
+  footer .sec-tag{display:block;}
+  footer h2{font-family:'Space Grotesk',sans-serif; font-size:clamp(32px,5vw,52px); font-weight:600; margin:16px 0 20px;}
+  footer p{color:var(--text-muted); max-width:480px; margin:0 auto 34px;}
+  .contact-links{display:flex; justify-content:center; gap:16px; flex-wrap:wrap; margin-bottom:70px;}
+  .foot-bottom{border-top:1px solid var(--line); padding-top:26px; font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-faint); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;}
+
+  ::selection{background:var(--cyan); color:#04201D;}
+  a{cursor:pointer;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+    html{scroll-behavior:auto;}
+  }
+
+  @media print{
+    nav{ display:none; }
+    body::before{ display:none; }
+    header.hero{ padding-top:70px; }
+    section{ padding:60px 0; }
+    footer{ padding:70px 0 40px; }
+    .proj-card:hover, .proj-card{ transform:none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span>S. GADA</div>
+    <ul class="navlinks">
+      <li><a href="#about"><span class="idx">01</span>About</a></li>
+      <li><a href="#skills"><span class="idx">02</span>Skills</a></li>
+      <li><a href="#work"><span class="idx">03</span>Work</a></li>
+      <li><a href="#experience"><span class="idx">04</span>Experience</a></li>
+      <li><a href="#contact"><span class="idx">05</span>Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-inner">
+      <div class="eyebrow-tag"><span class="blip"></span>class: computer_vision_engineer &nbsp;·&nbsp; status: open_to_work</div>
+      <div class="frame">
+        <h1 class="name">Shreya Gada</h1>
+        <div class="c2"></div>
+      </div>
+      <p class="role-line">Data science graduate building toward <strong>computer vision &amp; deep learning</strong> — CNNs, transfer learning and image-analysis pipelines in Python, with sights set on biomedical &amp; healthcare imaging.</p>
+      <div class="meta-row">
+        <span>📍 Bidar, Karnataka</span>
+        <span>✉ <a href="mailto:shreyagada22@gmail.com">shreyagada22@gmail.com</a></span>
+        <span>📞 9902904544</span>
+        <span>🔗 <a href="https://www.linkedin.com/in/shreya-gada-415a76281" target="_blank" rel="noopener">linkedin.com/in/shreya-gada</a></span>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="Shreya_Gada_ComputerVision_Resume.pdf" target="_blank">↓ Download Resume</a>
+        <a class="btn btn-ghost" href="#work">View Work →</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag">[ 01 / ABOUT ]</div>
+        <div class="sec-title">Profile</div>
+      </div>
+    </div>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>I'm a Computer Science graduate (VTU, 2025) who fell for the <strong>image side of machine learning</strong> — teaching a model to look at a picture and actually understand what's in it. My work so far spans classical ML and deep learning, but the projects I care most about are the ones with pixels in them.</p>
+        <p>My deepest hands-on project — <strong>Rice Leaf Disease Detection</strong> — took me through the full computer-vision pipeline: preprocessing, augmentation, building a CNN from scratch, then benchmarking it against VGG16 transfer learning. It's a small dataset, an agricultural problem, and a real lesson in the exact techniques (scarce data, custom pipelines, transfer learning) that matter in biomedical and microscopy imaging too.</p>
+        <p>I'm currently deepening my OpenCV and PyTorch skills, aiming to bring rigorous, custom-built vision solutions to scientific and healthcare imaging problems.</p>
+      </div>
+      <div class="stat-col">
+        <div class="stat"><div class="num">4</div><div class="lbl">ML / CV PROJECTS SHIPPED</div></div>
+        <div class="stat"><div class="num">2</div><div class="lbl">DEEP LEARNING INTERNSHIPS &amp; ROLES</div></div>
+        <div class="stat"><div class="num">3</div><div class="lbl">DISEASE CLASSES — CNN vs. VGG16 BENCHMARK</div></div>
+        <div class="stat"><div class="num">2025</div><div class="lbl">B.E. COMPUTER SCIENCE, VTU</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag">[ 02 / SKILLS ]</div>
+        <div class="sec-title">Toolkit</div>
+      </div>
+      <div class="sec-note">// grouped by function, not proficiency score</div>
+    </div>
+    <div class="skill-groups">
+      <div class="skill-panel">
+        <h4>Computer Vision &amp; Deep Learning</h4>
+        <div class="chip-row">
+          <span class="chip">CNN (Conv2D / MaxPooling / Dropout)</span>
+          <span class="chip">Transfer Learning — VGG16</span>
+          <span class="chip">Image Classification</span>
+          <span class="chip">Image Augmentation</span>
+          <span class="chip">ANN</span>
+          <span class="chip">TensorFlow</span>
+          <span class="chip">Keras</span>
+        </div>
+      </div>
+      <div class="skill-panel">
+        <h4>Core Machine Learning</h4>
+        <div class="chip-row">
+          <span class="chip">Classification</span>
+          <span class="chip">Regression</span>
+          <span class="chip">Clustering</span>
+          <span class="chip">Feature Engineering</span>
+          <span class="chip">Hyperparameter Tuning</span>
+          <span class="chip">Scikit-Learn</span>
+        </div>
+      </div>
+      <div class="skill-panel">
+        <h4>Languages &amp; Data</h4>
+        <div class="chip-row">
+          <span class="chip">Python</span>
+          <span class="chip">NumPy</span>
+          <span class="chip">Pandas</span>
+          <span class="chip">SQL</span>
+          <span class="chip">Matplotlib</span>
+          <span class="chip">Seaborn</span>
+        </div>
+      </div>
+      <div class="skill-panel">
+        <h4>Tools &amp; Currently Learning</h4>
+        <div class="chip-row">
+          <span class="chip">Jupyter</span>
+          <span class="chip">Git / GitHub</span>
+          <span class="chip">Power BI</span>
+          <span class="chip">OpenCV *</span>
+          <span class="chip">PyTorch *</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag">[ 03 / FEATURED WORK ]</div>
+        <div class="sec-title">Rice Leaf Disease Detection</div>
+      </div>
+      <div class="sec-note">// deep learning image classification</div>
+    </div>
+
+    <div class="feature-card">
+      <span class="feature-tag">image_classification.pipeline()</span>
+      <h3>Detecting rice leaf disease from leaf imagery</h3>
+      <p>Built an end-to-end image classification pipeline in Python to distinguish three rice leaf diseases — bacterial leaf blight, brown spot, and leaf smut — from photographed leaf samples, using TensorFlow and Keras.</p>
+      <p>Designed a custom CNN from scratch, then benchmarked it against a VGG16 transfer-learning model. The transfer-learning approach achieved higher validation accuracy and more stable generalization on this small dataset — a direct, hands-on lesson in why transfer learning matters for scarce, specialized imaging data.</p>
+
+      <div class="feature-grid">
+        <div class="fmini">
+          <div class="fmini-h">01 — EDA &amp; DATA</div>
+          <p>Analyzed class distribution across 120 images spread evenly over 3 disease categories; visualized sample imagery per class.</p>
+        </div>
+        <div class="fmini">
+          <div class="fmini-h">02 — MODELING</div>
+          <p>Custom CNN (Conv2D → MaxPooling → Dropout → Softmax) vs. VGG16 transfer learning, both trained with categorical cross-entropy.</p>
+        </div>
+        <div class="fmini">
+          <div class="fmini-h">03 — AUGMENTATION</div>
+          <p>Rotation, zoom &amp; horizontal-flip augmentation via ImageDataGenerator to offset the small dataset and curb overfitting.</p>
+        </div>
+      </div>
+
+      <div class="tag-row">
+        <span>Python</span><span>TensorFlow</span><span>Keras</span><span>CNN</span><span>VGG16</span><span>Transfer Learning</span><span>Image Augmentation</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="more-work">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag">[ 03B / OTHER PROJECTS ]</div>
+        <div class="sec-title">Applied ML Work</div>
+      </div>
+    </div>
+    <div class="proj-grid">
+      <div class="proj-card">
+        <div class="proj-label">fraud_detection.py</div>
+        <h4>AI-Powered Fraud Detection</h4>
+        <p>Real-time fraud detection on digital payment transactions using Random Forest &amp; XGBoost, with SMOTE to correct class imbalance and reduce false positives.</p>
+        <div class="proj-tags"><span>Random Forest</span><span>XGBoost</span><span>SMOTE</span></div>
+      </div>
+      <div class="proj-card">
+        <div class="proj-label">bank_marketing.py</div>
+        <h4>Bank Marketing Prediction</h4>
+        <p>Classification system predicting term-deposit subscription from a real-world bank marketing dataset, with EDA, encoding and cross-validation.</p>
+        <div class="proj-tags"><span>Logistic Regression</span><span>Decision Tree</span><span>Random Forest</span></div>
+      </div>
+      <div class="proj-card">
+        <div class="proj-label">iris_classifier.py</div>
+        <h4>Iris Species Classification</h4>
+        <p>Sequential ANN in TensorFlow/Keras for multi-class species classification — scaling, one-hot encoding, training, evaluation and model persistence.</p>
+        <div class="proj-tags"><span>TensorFlow</span><span>Keras</span><span>ANN</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag">[ 04 / EXPERIENCE ]</div>
+        <div class="sec-title">Work History</div>
+      </div>
+    </div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date">FEB 2025 — APR 2025</div>
+        <h4>Data Science Intern</h4>
+        <span class="org">AcmeGrade Pvt Ltd</span>
+        <ul>
+          <li>Worked across the end-to-end ML lifecycle: data collection, preprocessing, EDA, model building and evaluation.</li>
+          <li>Built and optimized predictive models with Python, TensorFlow and Keras, improving accuracy via hyperparameter tuning.</li>
+          <li>Created reusable ML pipelines for real-world business problems.</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">OCT 2023 — NOV 2023</div>
+        <h4>DevOps &amp; Cloud Intern</h4>
+        <span class="org">Seventh Sense Talent Solutions</span>
+        <ul>
+          <li>Gained practical exposure to CI/CD pipelines, containerization and automation tools.</li>
+          <li>Explored AWS fundamentals — EC2, S3, deployment workflows.</li>
+        </ul>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">OCT 2022</div>
+        <h4>Python Programming Intern</h4>
+        <span class="org">Skill Bout</span>
+        <ul>
+          <li>Built a fully functional Tic-Tac-Toe game in Python, strengthening OOP and problem-solving skills.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="education">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag">[ 05 / EDUCATION &amp; CERTS ]</div>
+        <div class="sec-title">Credentials</div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="edu-item">
+          <h5>B.E. — Computer Science Engineering</h5>
+          <div class="sub">Guru Nanak Dev Engineering College, Bidar · VTU, Belagavi · CGPA 8.0</div>
+          <div class="yr">2021 – 2025</div>
+        </div>
+        <div class="edu-item">
+          <h5>12th — Science (PCMB)</h5>
+          <div class="sub">Alvas PU College, Moodbidri · Karnataka State Board · 75%</div>
+          <div class="yr">2019 – 2020</div>
+        </div>
+        <div class="edu-item">
+          <h5>10th</h5>
+          <div class="sub">Guru Nanak Public School, Bidar · Karnataka State Board</div>
+          <div class="yr">2017 – 2018</div>
+        </div>
+      </div>
+      <ul class="cert-list">
+        <li><span>Certified Data Scientist — NASSCOM (Gold)</span><span class="cdate">Dec 2025</span></li>
+        <li><span>Zscaler Cybersecurity Fundamentals</span><span class="cdate">Oct 2023</span></li>
+        <li><span>Infosys Springboard — Basics of Python</span><span class="cdate">Jun 2023</span></li>
+        <li><span>IEEE Computational Intelligence Society (CIS)</span><span class="cdate">Jan 2024</span></li>
+        <li><span>IEEE Women in Engineering (WIE)</span><span class="cdate">Jan 2024</span></li>
+        <li><span>Skill Bout — Coding &amp; Soft Skills</span><span class="cdate">Oct 2022</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="sec-tag">[ 06 / CONTACT ]</div>
+    <h2>Let's build something<br>worth looking at.</h2>
+    <p>Open to Computer Vision Engineer &amp; Data Science roles — especially where imaging meets impact.</p>
+    <div class="contact-links">
+      <a class="btn btn-primary" href="mailto:shreyagada22@gmail.com">✉ Email Me</a>
+      <a class="btn btn-ghost" href="https://www.linkedin.com/in/shreya-gada-415a76281" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a class="btn btn-ghost" href="Shreya_Gada_ComputerVision_Resume.pdf" target="_blank">Resume ↓</a>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Shreya Gada</span>
+      <span class="mono">Bidar, Karnataka, India</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
